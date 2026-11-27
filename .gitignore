@@ -7,4 +7,5 @@ mlruns/
 
 # Memoria y capturas: se entregan aparte, no forman parte del codigo
 MEMORIA.md
+*.docx
 imgs/
