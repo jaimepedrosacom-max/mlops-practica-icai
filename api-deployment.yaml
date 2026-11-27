@@ -19,4 +19,6 @@ spec:
         image: gcr.io/ing-modelos-icai-2026/mlops-api:latest
         imagePullPolicy: Always
         ports:
-        - containerPort: 5000
+        - name: metrics
+          containerPort: 5000
+

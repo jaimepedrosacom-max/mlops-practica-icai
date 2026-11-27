@@ -42,8 +42,6 @@ jobs:
 
   deploy-to-gke:
     needs: train-and-report
-    # Desactivado: el clúster GKE se ha borrado. Para reactivarlo, crea el clúster y elimina esta línea.
-    if: false
     runs-on: ubuntu-latest
     steps:
       - name: Checkout code
@@ -142,6 +140,7 @@ jobs:
         run: |
           kubectl apply -f api-deployment.yaml
           kubectl apply -f api-service.yaml
+          kubectl apply -f pod-monitoring.yaml          
           kubectl apply -f web-deployment.yaml
           kubectl apply -f web-service.yaml
           # Con la etiqueta :latest el manifiesto no cambia, así que forzamos que se descarguen las imágenes nuevas
