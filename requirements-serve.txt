@@ -9,3 +9,4 @@ requests
 pyarrow>=14.0.1
 setuptools>=80.10.0
 wheel>=0.46.2
+prometheus-client

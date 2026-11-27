@@ -1,7 +1,9 @@
 """API de inferencia: POST /predict con {"features": [sl, sw, pl, pw]} -> {"prediction": int}."""
 import joblib
 import pandas as pd
-from flask import Flask, jsonify, request
+from flask import Flask, Response, jsonify, request
+from prometheus_client import CONTENT_TYPE_LATEST, Counter, generate_latest
+
 
 FEATURES = [
     "sepal length (cm)",
@@ -9,6 +11,14 @@ FEATURES = [
     "petal length (cm)",
     "petal width (cm)",
 ]
+
+SPECIES = {0: "setosa", 1: "versicolor", 2: "virginica"}
+
+PREDICTION_COUNTER = Counter(
+    "iris_prediction_count",
+    "Contador de predicciones del modelo Iris por especie",
+    ["species"],
+)
 
 app = Flask(__name__)
 model = joblib.load("model.pkl")
@@ -18,6 +28,9 @@ model = joblib.load("model.pkl")
 def health():
     return jsonify({"status": "ok"})
 
+@app.route("/metrics")
+def metrics():
+    return Response(generate_latest(), mimetype=CONTENT_TYPE_LATEST)
 
 @app.route("/predict", methods=["POST"])
 def predict():
@@ -29,8 +42,12 @@ def predict():
         X = pd.DataFrame([[float(v) for v in features]], columns=FEATURES)
     except (TypeError, ValueError):
         return jsonify({"error": "Todas las features deben ser numéricas"}), 400
+    
     prediction = int(model.predict(X)[0])
-    return jsonify({"prediction": prediction})
+    species = SPECIES.get(prediction, "unknown")
+    PREDICTION_COUNTER.labels(species=species).inc()
+    return jsonify({"prediction": prediction, "species": species})
+
 
 
 if __name__ == "__main__":
